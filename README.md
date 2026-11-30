@@ -4,8 +4,9 @@
 
 ## 1. 当前技术栈状态
 
-- 语言：Java 21（本机 JDK 路径 `D:\JDK\jdk-21`）
-- 工程形态：纯 Java 控制台骨架（待确认是否在后续阶段套 Spring Boot 暴露 Web 接口）
+- 后端语言：Java 21（本机 JDK 路径 `D:\JDK\jdk-21`）
+- 后端工程形态：纯 Java 控制台骨架（待确认是否在后续阶段套 Spring Boot 暴露 Web 接口）
+- 前端工程：Vue 3 + Vite + Vue Router，位于 `frontend/`，接口契约见 `frontend/API_CONTRACT.md`
 - 数据存储：`DataStore` 内存 List 模拟，暂不接数据库
 
 > 注意：课程要求最终交付"可编译、可运行的 Web 应用，核心业务逻辑可演示"。当前骨架先跑通领域模型，Web 层按老师确认的方案补齐。
@@ -13,12 +14,17 @@
 ## 2. 目录结构与职责
 
 ```
-src/com/course/
-├── controller/      # 控制层：程序入口、控制台菜单、后续接口入口
-├── model/           # 实体层：用户、学生、教师、课程、课件、选课记录等领域对象
-├── repository/      # 仓储层：内存数据存取（DataStore），后续可替换为数据库实现
-├── service/         # 业务层：课程服务、课件服务，承载核心业务逻辑与设计模式
-└── util/            # 工具层：文件工具等通用辅助类
+OnlineCoursePlatform/
+├── src/com/course/        # 后端骨架
+│   ├── controller/      # 控制层：程序入口、控制台菜单、后续接口入口
+│   ├── model/           # 实体层：用户、学生、教师、课程、课件、选课记录等领域对象
+│   ├── repository/      # 仓储层：内存数据存取（DataStore），后续可替换为数据库实现
+│   ├── service/         # 业务层：课程服务、课件服务，承载核心业务逻辑与设计模式
+│   └── util/            # 工具层：文件工具等通用辅助类
+└── frontend/              # 前端工程（Vue3 + Vite）
+    ├── src/api/          # 接口封装与 mock 开关
+    ├── src/views/        # 页面：登录、课程列表、课程详情
+    └── API_CONTRACT.md   # 前后端接口契约
 ```
 
 分层原理：上层只依赖下层接口，`controller` 不直接操作 `DataStore`，业务规则全部收在 `service`，这样后面把内存存储换成数据库、把控制台换成 Web 接口时，实体和业务逻辑不用动。
