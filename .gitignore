@@ -34,3 +34,8 @@ Thumbs.db
 
 ### 日志 ###
 *.log
+
+### 前端依赖与打包产物 ###
+node_modules/
+dist/
+
