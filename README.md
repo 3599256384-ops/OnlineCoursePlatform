@@ -92,13 +92,3 @@ java -cp out com.course.controller.MainController
 
 ### AI 使用留痕
 课程明确要求人工校验智能体生成内容，禁止一键生成直接提交。每人在自己模块下维护 `ai-log.md`，记录：AI 给了什么、自己改了哪里、为什么改。
-
-## 7. 分工占位
-
-| 角色 | 模块包 | 负责人 |
-|---|---|---|
-| 核心引擎/架构 | `service/`、`repository/` | 待定 |
-| 学生端 | `model/` Student 相关、选课浏览 | 待定 |
-| 教师端 | `model/` Teacher 相关、发布课程上传课件 | 待定 |
-| 作业/测试/进度/互动 | 待补实体对应 service | 待定 |
-| 文档与测试 | SRS 文档、测试用例与报告 | 待定 |
