@@ -32,7 +32,7 @@
 | IntelliJ IDEA | 打开项目、配 JDK、运行 `MainController`、PlantUML 预览 | 群公告指定用 IDEA 开发 |
 | Git（命令行 / IDEA 内置） | 建分支、提交、推送、发 PR | 组长要求每人 `feature/*` 分支开发 |
 | JDK 21 + PowerShell | 编译、运行测试、curl 联调 | 项目 README 指定 Java 21 |
-| PlantUML | 画策略/观察者/外观结构图 | 报告 5.2~5.4 需要 UML 结构图，源文件可再编辑 |
+| PlantUML 源文件 + Pillow 离线渲染 | 画策略/观察者/外观结构图 | 报告 5.2~5.4 需要 UML 结构图；本机没有 PlantUML/Graphviz，先用 `.puml` 定结构，再用 Pillow 按同一结构渲染 PNG |
 
 ### 1.2 注册与登录步骤
 
@@ -299,5 +299,6 @@ $files = Get-ChildItem -Path src,test -Recurse -Filter *.java | ForEach-Object {
 | PowerShell 发中文 JSON 变 `?` | 上传课件文件名乱码 | 客户端改用 UTF-8 字节发送；服务端统一 `StandardCharsets.UTF_8` 读取，前端 `fetch` 默认 UTF-8 不受影响 |
 | 观察者可能重复通知 | 门面单例多次构造会重复订阅 | 单例 + `subscribe` 去重 + 测试断言 `observerCount()==1` |
 | 测试相互污染 | 通知/会话/进度串用例 | `DemoDataInitializer.resetAll()` + `FACADE.resetRuntimeState()` |
+| 本机没有 PlantUML/Graphviz，外网下载被拦截 | `.puml` 无法直接渲染 PNG | 先用 `.puml` 固定结构，再用 Python Pillow 按相同类、关系、角色绘制 PNG；共 3 张，插入报告 5.2~5.4 |
 
 **反思**：AI 对“写一个能跑的类”很强，但对“这个类应该放在哪个包、会不会和组员4冲突、报告里怎么解释”需要人判断。本次最大的收获是学会先读现有代码和契约，再让 AI 在边界内生成；AI 给的代码必须编译、测试、HTTP 实测后才算完成。

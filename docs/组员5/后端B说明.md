@@ -65,11 +65,15 @@ docs/组员5/
 ├── ai-log.md                                # 智能体使用记录
 ├── 报告补充.md                              # 报告 5.2/5.3/5.4、6.3、6.4、心得素材
 ├── 组员5报告补充材料.docx                    # 上述报告素材的 Word 版，便于直接粘贴
+├── 面向对象报告书-组员5图版.docx             # 原报告副本：5.2~5.4 已插入 UML 图
 └── uml/
     ├── strategy.puml
     ├── observer.puml
     ├── facade.puml
-    └── subsystem.puml
+    ├── subsystem.puml
+    ├── strategy.png                         # 策略模式 UML 渲染图
+    ├── observer.png                         # 观察者模式 UML 渲染图
+    └── facade.png                           # 外观模式 UML 渲染图
 ```
 
 > 未改动 `com.course.model` 下任何实体类的属性、构造方法和 get/set，符合群公告约束。
@@ -211,7 +215,7 @@ Vite 已把 `/api` 代理到 `localhost:8080`；登录页当前还是组员3的�
 |---|---|---|
 | 2 | 项目源代码 | `src/` 新增代码，可编译运行 |
 | 3 | UML 源文件 | `docs/组员5/uml/*.puml`（策略/观察者/外观/子系统） |
-| 4 | UML 渲染图 | 用 IDEA PlantUML 插件打开 `.puml` 导出 PNG，插入报告 5.2~5.4、6.3 |
+| 4 | UML 渲染图 | `docs/组员5/uml/*.png` 已生成；`面向对象报告书-组员5图版.docx` 的 5.2~5.4 已插入图片和图注 |
 | 5 | 智能体使用记录 | `docs/组员5/ai-log.md` |
 | 6 | 测试报告 | `UserLearningModuleTest` 输出 + 本文件第 7 节，可交给组员6汇总 |
 | 1 | 综合项目报告 | `docs/组员5/报告补充.md` 与 `组员5报告补充材料.docx` 提供 5.2/5.3/5.4、6.3、6.4、心得文字 |
