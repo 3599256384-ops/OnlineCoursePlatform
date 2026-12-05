@@ -5,18 +5,19 @@
 ## 1. 当前技术栈状态
 
 - 后端语言：Java 21（本机 JDK 路径 `D:\JDK\jdk-21`）
-- 后端工程形态：纯 Java 控制台骨架（待确认是否在后续阶段套 Spring Boot 暴露 Web 接口）
-- 前端工程：Vue 3 + Vite + Vue Router，位于 `frontend/`，接口契约见 `frontend/API_CONTRACT.md`
+- 后端现状：领域模型骨架（实体、仓储、服务占位）；`MainController` 控制台菜单仅作本地自测入口，不是最终产品形态
+- 后端目标：按 `frontend/API_CONTRACT.md` 暴露 `/api/**` REST 接口，技术方案 Spring Boot（待老师最终确认）
+- 前端工程：Vue 3 + Vite + Vue Router，位于 `frontend/`，接口契约见 `frontend/API_CONTRACT.md`；开发阶段通过 Vite 代理把 `/api` 转发到后端 8080 端口
 - 数据存储：`DataStore` 内存 List 模拟，暂不接数据库
 
-> 注意：课程要求最终交付"可编译、可运行的 Web 应用，核心业务逻辑可演示"。当前骨架先跑通领域模型，Web 层按老师确认的方案补齐。
+> 注意：课程要求最终交付"可编译、可运行的 Web 应用，核心业务逻辑可演示"。后端必须补齐 Web 接口层，前端才能脱离 mock 联调；当前先跑通领域模型，Web 层按确认方案落地。
 
 ## 2. 目录结构与职责
 
 ```
 OnlineCoursePlatform/
 ├── src/com/course/        # 后端骨架
-│   ├── controller/      # 控制层：程序入口、控制台菜单、后续接口入口
+│   ├── controller/      # 控制层：本地自测入口，后续放 REST 接口控制器
 │   ├── model/           # 实体层：用户、学生、教师、课程、课件、选课记录等领域对象
 │   ├── repository/      # 仓储层：内存数据存取（DataStore），后续可替换为数据库实现
 │   ├── service/         # 业务层：课程服务、课件服务，承载核心业务逻辑与设计模式
@@ -65,17 +66,14 @@ OnlineCoursePlatform/
 
 ## 5. 本地运行
 
-### 方式一：IDEA
-1. 打开本文件夹，Project SDK 选 JDK 21
-2. 运行 `src/com/course/controller/MainController.java`
+### 后端领域模型自测（当前骨架）
+1. IDEA 打开本文件夹，Project SDK 选 JDK 21
+2. 运行 `src/com/course/controller/MainController.java`（仅验证实体与内存存储，不提供 Web 服务）
 
-### 方式二：命令行（在项目根目录执行）
-```powershell
-# 编译
-javac -encoding UTF-8 -d out (Get-ChildItem -Recurse -Filter *.java src).FullName
-# 运行
-java -cp out com.course.controller.MainController
-```
+### 前后端联调（Web 层落地后）
+1. 后端启动 Spring Boot 服务，监听 8080 端口，按契约暴露 `/api/**`
+2. 前端：进 `frontend/`，`npm install` 后 `npm run dev`，访问 http://localhost:5173
+3. 前端 `/api` 请求由 Vite 代理到后端 8080，无需处理跨域
 
 ## 6. 协作规范
 
