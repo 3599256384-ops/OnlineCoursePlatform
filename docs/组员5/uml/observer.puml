@@ -1,0 +1,51 @@
+@startuml 组员5-观察者模式
+' 组员5：观察者模式（课程更新通知）
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+title 观察者模式：课程更新通知
+
+class CourseEventPublisher <<Subject>> {
+  {static} + getInstance() : CourseEventPublisher
+  + subscribe(observer : CourseObserver) : void
+  + unsubscribe(observer : CourseObserver) : void
+  + publish(event : CourseEvent) : void
+}
+
+interface CourseObserver <<Observer>> {
+  + onCourseEvent(event : CourseEvent) : void
+}
+
+class StudentNotificationObserver <<ConcreteObserver>> {
+  - notifications : List<CourseNotification>
+  + onCourseEvent(event : CourseEvent) : void
+  + listByUser(userId : String) : List<CourseNotification>
+}
+
+class CourseEvent <<Event>> {
+  - type : String
+  - courseId : String
+  - courseName : String
+  - message : String
+  - operator : String
+  - createTime : String
+}
+
+class CourseNotification {
+  - userId : String
+  - title : String
+  - content : String
+  - createTime : String
+}
+
+class CoursePlatformFacade <<Facade>> {
+  + publishCourse(...) : Course
+  + uploadCourseware(...) : Courseware
+}
+
+CourseEventPublisher o-- "*" CourseObserver : 维护订阅者
+CourseObserver <|.. StudentNotificationObserver
+CourseEventPublisher ..> CourseEvent : 发布事件
+StudentNotificationObserver ..> CourseNotification : 生成通知
+CoursePlatformFacade --> CourseEventPublisher : 发布课程事件
+@enduml

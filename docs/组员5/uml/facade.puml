@@ -1,0 +1,52 @@
+@startuml 组员5-外观模式
+' 组员5：外观模式（统一门面）
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+title 外观模式：在线课程平台统一门面
+
+class CoursePlatformFacade <<Facade>> {
+  {static} + getInstance() : CoursePlatformFacade
+  + login(username, password) : LoginResult
+  + selectCourse(token, courseId) : SelectRecord
+  + publishCourse(token, ...) : Course
+  + uploadCourseware(token, ...) : Courseware
+  + getProgress(token, courseId, strategy) : LearningProgress
+  + notifications(token) : List<CourseNotification>
+}
+
+class AuthService <<Subsystem>> {
+  + login(username, password) : LoginResult
+  + requireStudent(token) : Student
+  + requireTeacher(token) : Teacher
+}
+
+class CourseService <<Subsystem>> {
+  + publishCourse(...) : Course
+  + selectCourse(student, courseId) : SelectRecord
+  + listCourses() : List<Course>
+}
+
+class CoursewareService <<Subsystem>> {
+  + uploadCourseware(...) : Courseware
+  + listCoursewares(courseId) : List<Courseware>
+}
+
+class LearningService <<Subsystem>> {
+  + getProgress(...) : LearningProgress
+  + markCoursewareCompleted(...) : LearningProgress
+}
+
+class CourseEventPublisher <<Subsystem>> {
+  + publish(event : CourseEvent) : void
+}
+
+class StudentNotificationObserver <<Subsystem>>
+
+CoursePlatformFacade --> AuthService : 登录/鉴权
+CoursePlatformFacade --> CourseService : 课程业务
+CoursePlatformFacade --> CoursewareService : 课件业务
+CoursePlatformFacade --> LearningService : 学习进度
+CoursePlatformFacade --> CourseEventPublisher : 发布事件
+CourseEventPublisher --> StudentNotificationObserver : 通知
+@enduml
