@@ -1,38 +1,24 @@
-# frontend
+# 前端工程（Vue 3 + Vite + Vue Router）
 
-This template should help get you started developing with Vue 3 in Vite.
+在线课程学习平台前端，对接后端 `/api/**` 接口，接口约定见根目录 `API_CONTRACT.md`。
 
-## Recommended IDE Setup
+## 目录
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+- `src/api/request.js`：统一请求封装（fetch）
+- `src/api/course.js`：课程 / 选课 / 课件接口函数
+- `src/views/`：登录、课程列表、课程详情、教师管理、课件页面
+- `vite.config.js`：`/api` 代理到后端 `http://localhost:8080`
 
-## Recommended Browser Setup
-
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
+## 常用命令
 
 ```sh
-npm install
+npm install      # 安装依赖（首次或 lockfile 变更后）
+npm run dev      # 本地开发，默认 http://localhost:5173
+npm run build    # 生产打包，产物在 dist/
 ```
 
-### Compile and Hot-Reload for Development
+## 对接约定
 
-```sh
-npm run dev
-```
-
-### Compile and Minify for Production
-
-```sh
-npm run build
-```
+- 页面只调用 `src/api/course.js` 导出的函数，不在组件里直接写 `fetch`。
+- 字段名以 `API_CONTRACT.md` 为准（如 `courseId` / `courseName` / `teacherName`），不要沿用原型里的 `id` / `name` / `teacher`。
+- 后端接口未实现前，页面可先用本地 mock 数据演示；联调时切换到 `course.js`。

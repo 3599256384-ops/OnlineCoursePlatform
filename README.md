@@ -5,30 +5,31 @@
 ## 1. 当前技术栈状态
 
 - 后端语言：Java 21（本机 JDK 路径 `D:\JDK\jdk-21`）
-- 后端现状：领域模型骨架（实体、仓储、服务占位）；`MainController` 控制台菜单仅作本地自测入口，不是最终产品形态
-- 后端目标：按 `frontend/API_CONTRACT.md` 暴露 `/api/**` REST 接口，技术方案 Spring Boot（待老师最终确认）
-- 前端工程：Vue 3 + Vite + Vue Router，位于 `frontend/`，接口契约见 `frontend/API_CONTRACT.md`；开发阶段通过 Vite 代理把 `/api` 转发到后端 8080 端口
+- 后端现状：领域模型骨架（实体、仓储、服务占位）；`web/WebServer.java` 基于 JDK 内置 `com.sun.net.httpserver.HttpServer` 启动 8080 端口的 Web 骨架壳，路由已预留，业务接口当前返回 501 占位，由后端组员按契约实现
+- 后端方案：纯 Java 实现，不引入 Spring Boot 等外部框架；接口路径与字段以 `frontend/API_CONTRACT.md` 为准
+- 前端工程：Vue 3 + Vite + Vue Router，位于 `frontend/`；开发阶段通过 Vite 代理把 `/api` 转发到后端 8080 端口
 - 数据存储：`DataStore` 内存 List 模拟，暂不接数据库
 
-> 注意：课程要求最终交付"可编译、可运行的 Web 应用，核心业务逻辑可演示"。后端必须补齐 Web 接口层，前端才能脱离 mock 联调；当前先跑通领域模型，Web 层按确认方案落地。
+> 注意：课程要求最终交付"可编译、可运行的 Web 应用，核心业务逻辑可演示"。当前骨架已打通前后端通道（接口封装、契约、代理就位），业务代码由各模块负责人在骨架内填充。
 
 ## 2. 目录结构与职责
 
 ```
 OnlineCoursePlatform/
 ├── src/com/course/        # 后端骨架
-│   ├── controller/      # 控制层：本地自测入口，后续放 REST 接口控制器
+│   ├── controller/      # 控制层：程序入口 MainController
 │   ├── model/           # 实体层：用户、学生、教师、课程、课件、选课记录等领域对象
 │   ├── repository/      # 仓储层：内存数据存取（DataStore），后续可替换为数据库实现
-│   ├── service/         # 业务层：课程服务、课件服务，承载核心业务逻辑与设计模式
-│   └── util/            # 工具层：文件工具等通用辅助类
+│   ├── service/          # 业务层：课程服务、课件服务，承载核心业务逻辑与设计模式
+│   ├── web/             # Web 层：HttpServer 启动壳与路由约定，业务由后端组员填充
+│   └── util/            # 工具层：JSON 转义等通用辅助类
 └── frontend/              # 前端工程（Vue3 + Vite）
-    ├── src/api/          # 接口封装与 mock 开关
-    ├── src/views/        # 页面：登录、课程列表、课程详情
+    ├── src/api/          # 接口封装（request.js / course.js）
+    ├── src/views/        # 页面：登录、课程列表、课程详情、教师管理、课件
     └── API_CONTRACT.md   # 前后端接口契约
 ```
 
-分层原理：上层只依赖下层接口，`controller` 不直接操作 `DataStore`，业务规则全部收在 `service`，这样后面把内存存储换成数据库、把控制台换成 Web 接口时，实体和业务逻辑不用动。
+分层原理：上层只依赖下层接口，`controller`/`web` 不直接操作 `DataStore`，业务规则全部收在 `service`，这样后面把内存存储换成数据库、把骨架壳补成完整接口时，实体和业务逻辑不用动。
 
 ## 3. 领域模型清单
 
@@ -38,9 +39,9 @@ OnlineCoursePlatform/
 | User | 用户抽象父类，含账号、姓名、密码，定义 login/logout 抽象方法 |
 | Student | 学生，继承 User，含选课、浏览课程行为 |
 | Teacher | 教师，继承 User，含发布课程、上传课件行为 |
-| Course | 课程，含编号、名称、容量、剩余名额 |
-| Courseware | 课件，含编号、文件名、上传时间 |
-| SelectRecord | 选课记录，含记录编号、选课时间（待补学生/课程关联） |
+| Course | 课程，含编号、名称、授课教师、容量、剩余名额、简介 |
+| Courseware | 课件，含编号、所属课程、文件名、上传时间 |
+| SelectRecord | 选课记录，含记录编号、学生编号、课程编号、选课时间 |
 
 ### 待补实体（选题范围内尚未建类）
 | 实体 | 对应业务 |
@@ -66,12 +67,12 @@ OnlineCoursePlatform/
 
 ## 5. 本地运行
 
-### 后端领域模型自测（当前骨架）
+### 后端骨架
 1. IDEA 打开本文件夹，Project SDK 选 JDK 21
-2. 运行 `src/com/course/controller/MainController.java`（仅验证实体与内存存储，不提供 Web 服务）
+2. 运行 `src/com/course/controller/MainController.java`，启动 8080 Web 骨架（当前接口为 501 占位，业务待后端组员实现）
 
-### 前后端联调（Web 层落地后）
-1. 后端启动 Spring Boot 服务，监听 8080 端口，按契约暴露 `/api/**`
+### 前后端联调
+1. 后端 `MainController` 启动并监听 8080 端口，按契约暴露 `/api/**`
 2. 前端：进 `frontend/`，`npm install` 后 `npm run dev`，访问 http://localhost:5173
 3. 前端 `/api` 请求由 Vite 代理到后端 8080，无需处理跨域
 
