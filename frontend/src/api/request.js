@@ -1,41 +1,54 @@
-// 统一请求封装：基于浏览器原生 fetch，不引第三方 HTTP 库。
-// 开发阶段 /api 由 vite.config.js 代理到后端 8080；
-// 生产阶段若前端静态资源由后端托管，保持相对路径 /api 即可。
+/**
+ * 统一请求封装（基于浏览器原生 fetch）。
+ * - 接口前缀 /api，开发阶段由 Vite 代理转发到后端 8080（见 vite.config.js）
+ * - 统一处理 JSON 解析、Content-Type、错误抛出
+ * 业务页面不要直接写 fetch，统一从这里调。
+ */
 
+// 接口前缀；Vite 代理会把 /api 开头的请求转发给后端
 const BASE_URL = '/api'
 
 /**
- * 发请求并解析 JSON
- * @param {string} url 接口路径，以 / 开头，例如 /courses
- * @param {object} options fetch 配置：method、body（普通对象，会自动序列化）、headers
- * @returns {Promise<any>} 后端响应 JSON
- * @throws {Error} HTTP 非 2xx，或后端返回的错误 message
+ * 通用请求方法
+ * @param {string} url 接口路径，不含 /api 前缀（如 /courses）
+ * @param {object} options
+ * @param {string} [options.method='GET'] 请求方法
+ * @param {object} [options.body] 请求体对象，内部自动 JSON.stringify
+ * @param {object} [options.headers] 额外请求头
+ * @returns {Promise<any>} 解析后的 JSON 数据；失败时抛出 Error
  */
 export async function request(url, options = {}) {
-  const { body, headers, ...rest } = options
+  const { method = 'GET', body, headers = {} } = options
 
-  const init = {
-    headers: { 'Content-Type': 'application/json', ...(headers || {}) },
-    ...rest,
+  const config = {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      ...headers,
+    },
   }
-  // body 是普通对象时序列化成 JSON 字符串；undefined 不发 body
-  if (body !== undefined) {
-    init.body = JSON.stringify(body)
+  // 有请求体才序列化，GET 请求不带 body
+  if (body) {
+    config.body = JSON.stringify(body)
   }
 
-  const resp = await fetch(BASE_URL + url, init)
+  const resp = await fetch(`${BASE_URL}${url}`, config)
 
-  // 后端约定：业务成功返回 2xx；失败响应体形如 { "message": "错误原因" }
-  if (!resp.ok) {
-    let message = `请求失败：HTTP ${resp.status}`
+  // 先读成文本再尝试解析 JSON，兼容后端返回纯文本或空响应
+  const text = await resp.text()
+  let data = null
+  if (text) {
     try {
-      const err = await resp.json()
-      if (err && err.message) message = err.message
+      data = JSON.parse(text)
     } catch {
-      // 响应体不是 JSON 时保留默认提示
+      data = text
     }
+  }
+
+  // 非 2xx 视为失败，抛出带 message 的错误供页面捕获提示
+  if (!resp.ok) {
+    const message = (data && data.message) || `请求失败（${resp.status}）`
     throw new Error(message)
   }
-
-  return resp.json()
+  return data
 }

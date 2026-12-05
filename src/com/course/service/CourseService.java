@@ -6,31 +6,39 @@ import com.course.model.Student;
 import com.course.model.Teacher;
 import com.course.repository.DataStore;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
 /**
- * 课程内容管理子系统 —— 课程、选课业务服务。
+ * 课程与选课业务服务。
  *
- * <p>承载课程发布维护、浏览、学生选课业务；业务规则（名额校验、重复选课校验）
- * 全部收在 service 层，持久化统一通过 DataStore 的静态 List 完成。</p>
+ * <p>对应接口契约（frontend/API_CONTRACT.md）：
+ * <pre>
+ *   List&lt;Course&gt; listCourses()                        → GET  /api/courses
+ *   Course getCourse(String courseId)                  → GET  /api/courses/{id}
+ *   boolean selectCourse(String courseId, String userId) → POST /api/courses/{id}/select
+ * </pre>
+ * 课程内容管理子系统的工厂方法模式在 service/factory 包落地。</p>
  *
- * <p>注释标记约定：@Pattern:xxx 标注设计模式落点，@UseCase:UC00x 对应用例编号。</p>
+ * <p>注释标记：@Pattern:xxx 标注设计模式，@UseCase:UC00x 对应用例编号。</p>
  */
 public class CourseService {
 
     /**
-     * 教师发布课程。
+     * 教师发布课程。按新契约的 6 参构造创建课程（含授课教师与简介）。
      *
      * @param teacher    发布课程的教师
      * @param courseId   课程编号（主键，不允许重复）
      * @param courseName 课程名称
      * @param maxNum     容量上限，剩余名额初始等于容量
+     * @param intro      课程简介（可为 null）
      * @return 新建的课程对象
      */
     // @UseCase:UC005 教师发布课程信息
-    public Course publishCourse(Teacher teacher, String courseId, String courseName, int maxNum) {
+    public Course publishCourse(Teacher teacher, String courseId, String courseName,
+                                int maxNum, String intro) {
         if (teacher == null) {
             throw new IllegalArgumentException("发布人（教师）不能为空");
         }
@@ -47,10 +55,17 @@ public class CourseService {
             throw new IllegalStateException("课程编号已存在：" + courseId);
         }
 
-        // 初始剩余名额 = 容量上限
-        Course course = new Course(courseId, courseName, maxNum, maxNum);
+        Course course = new Course(courseId, courseName, teacher.getUserName(),
+                maxNum, maxNum, intro);
         DataStore.courseList.add(course);
         return course;
+    }
+
+    /**
+     * 兼容重载：不带简介，默认简介为空。
+     */
+    public Course publishCourse(Teacher teacher, String courseId, String courseName, int maxNum) {
+        return publishCourse(teacher, courseId, courseName, maxNum, "");
     }
 
     /**
@@ -64,8 +79,15 @@ public class CourseService {
     }
 
     /**
-     * 学生选课：依次做身份校验、课程存在校验、名额校验、重复选课校验，
-     * 全部通过才生成选课记录并扣减剩余名额。
+     * 按编号查询课程详情；不存在返回 null。对应 GET /api/courses/{id}
+     */
+    public Course getCourse(String courseId) {
+        return findCourse(courseId);
+    }
+
+    /**
+     * 学生选课：身份校验 → 课程存在 → 名额校验 → 重复选课校验，
+     * 全部通过才生成记录并扣减名额。
      *
      * @param student  选课的学生
      * @param courseId 目标课程编号
@@ -76,6 +98,27 @@ public class CourseService {
         if (student == null) {
             throw new IllegalArgumentException("选课人（学生）不能为空");
         }
+        return doSelectCourse(student.getUserId(), courseId);
+    }
+
+    /**
+     * 按 userId 选课的重载，对应契约 boolean selectCourse(String courseId, String userId)。
+     *
+     * @return 选课成功返回 true
+     */
+    // @UseCase:UC002 学生选课
+    public boolean selectCourse(String courseId, String userId) {
+        doSelectCourse(userId, courseId);
+        return true;
+    }
+
+    /**
+     * 选课核心逻辑（两种重载共用），返回生成的记录。
+     */
+    private SelectRecord doSelectCourse(String userId, String courseId) {
+        if (userId == null || userId.trim().isEmpty()) {
+            throw new IllegalArgumentException("用户编号不能为空");
+        }
         Course course = findCourse(courseId);
         if (course == null) {
             throw new IllegalArgumentException("课程不存在：" + courseId);
@@ -83,40 +126,30 @@ public class CourseService {
         if (course.getRemainNum() <= 0) {
             throw new IllegalStateException("课程名额已满，无法选课：" + courseId);
         }
-        String userId = student.getUserId();
         if (isSelected(userId, courseId)) {
             throw new IllegalStateException("重复选课：学生 " + userId + " 已选课程 " + courseId);
         }
 
-        // SelectRecord 模型不含 userId/courseId 字段（禁止改 model），
-        // 故把两者编码进 recordId，既承载多对多关联，又用于重复选课校验。
-        String recordId = buildRecordId(userId, courseId);
-        SelectRecord record = new SelectRecord(recordId, new Date());
+        // 新契约 SelectRecord 已有 userId/courseId 字段，直接赋值，无需编码进 recordId
+        String recordId = "SR" + new SimpleDateFormat("yyyyMMddHHmmss").format(new Date())
+                + "_" + userId + "_" + courseId;
+        SelectRecord record = new SelectRecord(recordId, userId, courseId, new Date());
         DataStore.selectRecordList.add(record);
 
-        // 扣减剩余名额
         course.setRemainNum(course.getRemainNum() - 1);
         return record;
     }
 
     /**
-     * 查询学生是否已选某门课程。
+     * 查询学生是否已选某门课程（直接用新契约字段判断）。
      */
     private boolean isSelected(String userId, String courseId) {
-        String target = buildRecordId(userId, courseId);
         for (SelectRecord record : DataStore.selectRecordList) {
-            if (target.equals(record.getRecordId())) {
+            if (userId.equals(record.getUserId()) && courseId.equals(record.getCourseId())) {
                 return true;
             }
         }
         return false;
-    }
-
-    /**
-     * 组装选课记录主键：userId + "::" + courseId。
-     */
-    private String buildRecordId(String userId, String courseId) {
-        return userId + "::" + courseId;
     }
 
     /**

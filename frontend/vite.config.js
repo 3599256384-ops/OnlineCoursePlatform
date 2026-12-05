@@ -1,15 +1,24 @@
+import { fileURLToPath, URL } from 'node:url'
+
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import vueDevTools from 'vite-plugin-vue-devtools'
 
-// Vite 配置：
-// 1. 引入 Vue 插件，让 .vue 单文件组件能被编译；
-// 2. 开发阶段把前端的 /api 请求代理到后端 Spring Boot 的 8080 端口，
-//    这样前端代码里写相对路径 /api/xxx 即可，不用跨域写死后端地址。
+// https://vite.dev/config/
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [
+    vue(),
+    vueDevTools(),
+  ],
+  resolve: {
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+    },
+  },
   server: {
-    port: 5173,
     proxy: {
+      // 开发阶段把 /api/** 转发到后端 8080，避免浏览器跨域；
+      // 后端端口见后端 WebServer.java，两端口必须一致。
       '/api': {
         target: 'http://localhost:8080',
         changeOrigin: true,

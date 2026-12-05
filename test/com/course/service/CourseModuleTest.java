@@ -57,7 +57,8 @@ public class CourseModuleTest {
         Teacher tea = new Teacher("u2", "tea01", "123", "T001");
         Course c = service.publishCourse(tea, "C001", "Java 面向对象", 30);
         check("发布课程成功", c != null);
-        check("剩余名额初始化为容量", c.getRemain() == 30);
+        check("剩余名额初始化为容量", c.getRemainNum() == 30);
+        check("新契约课程含授课教师", "tea01".equals(c.getTeacherName()));
         List<Course> list = service.listCourses();
         check("课程列表包含新课程", list.size() == 1 && "C001".equals(list.get(0).getCourseId()));
     }
@@ -70,7 +71,7 @@ public class CourseModuleTest {
         Student stu = new Student("u1", "stu01", "123", "S001");
         SelectRecord record = service.selectCourse(stu, "C001");
         check("选课生成记录", record != null);
-        check("选课记录含学生与课程编码", record.getRecordId().contains("u1") && record.getRecordId().contains("C001"));
+        check("选课记录含学生与课程编号", "u1".equals(record.getUserId()) && "C001".equals(record.getCourseId()));
         check("选课后剩余名额减一", DataStore.courseList.get(0).getRemainNum() == 1);
     }
 
@@ -105,7 +106,9 @@ public class CourseModuleTest {
                 new Teacher("u2", "tea01", "123", "T001"), "C001", "chapter01.pdf");
         check("课件上传成功", ware != null);
         check("课件编号含课程编码", ware.getWareId().startsWith("C001::"));
-        check("按课程查到课件", wareService.listByCourse("C001").size() == 1);
+        check("课件直接绑定课程编号", "C001".equals(ware.getCourseId()));
+        check("上传时间符合契约格式", ware.getUploadTime().matches("\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}"));
+        check("按课程查到课件", wareService.listCoursewares("C001").size() == 1);
     }
 
     /** 非法课件文件名应被拒绝 */

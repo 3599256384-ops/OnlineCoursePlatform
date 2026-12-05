@@ -6,21 +6,28 @@ import com.course.model.Teacher;
 import com.course.repository.DataStore;
 import com.course.util.FileUtil;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
 /**
- * 课程内容管理子系统 —— 课件上传管理服务。
+ * 课件业务服务。
  *
- * <p>负责课件文件校验、与课程绑定、按课程查询课件；业务规则收在 service 层，
+ * <p>对应接口契约（frontend/API_CONTRACT.md）：
+ * <pre>
+ *   List&lt;Courseware&gt; listCoursewares(String courseId) → GET /api/courses/{id}/coursewares
+ * </pre>
+ * 负责课件文件校验、与课程绑定、按课程查询课件；业务规则收在 service 层，
  * 持久化通过 DataStore 静态 List 完成。不改动 model 包任何实体类。</p>
  */
 public class CoursewareService {
 
     /**
      * 教师上传课件：依次校验上传人、课程是否存在、课件文件名是否合法，
-     * 通过后生成课件对象并绑定到课程。
+     * 通过后按新契约 4 参构造生成课件（wareId/courseId/fileName/uploadTime）。
+     *
+     * uploadTime 格式与契约一致："yyyy-MM-dd HH:mm"。
      *
      * @param teacher  上传课件的教师
      * @param courseId 目标课程编号
@@ -40,31 +47,37 @@ public class CoursewareService {
             throw new IllegalArgumentException("课件文件名不合法，仅支持 pdf/ppt/pptx/doc/docx/txt/md 类型：" + fileName);
         }
 
-        // Courseware 模型不含 courseId 字段（禁止改 model），
-        // 故把 courseId 编码进 wareId，用于按课程查询课件。
         String wareId = buildWareId(courseId, fileName);
-        Courseware ware = new Courseware(wareId, fileName, new Date());
+        String uploadTime = new SimpleDateFormat("yyyy-MM-dd HH:mm").format(new Date());
+        // 新契约 Courseware 已有 courseId 字段，直接赋值，无需编码进 wareId
+        Courseware ware = new Courseware(wareId, courseId, fileName, uploadTime);
         DataStore.coursewareList.add(ware);
         return ware;
     }
 
     /**
-     * 按课程编号查询其下课件。
+     * 按课程编号查询其下课件。对应 GET /api/courses/{id}/coursewares
+     *
+     * <p>同时保留 listByCourse 作为别名，方便旧调用方使用。</p>
      */
     // @UseCase:UC006 查看课程课件列表
-    public List<Courseware> listByCourse(String courseId) {
+    public List<Courseware> listCoursewares(String courseId) {
         List<Courseware> result = new ArrayList<>();
-        String prefix = courseId + "::";
         for (Courseware ware : DataStore.coursewareList) {
-            if (ware.getWareId().startsWith(prefix)) {
+            if (courseId.equals(ware.getCourseId())) {
                 result.add(ware);
             }
         }
         return result;
     }
 
+    /** listByCourse 别名，等价于 listCoursewares。 */
+    public List<Courseware> listByCourse(String courseId) {
+        return listCoursewares(courseId);
+    }
+
     /**
-     * 组装课件编号：courseId + "::" + fileName（唯一标识并携带归属课程信息）。
+     * 组装课件编号：courseId + "::" + fileName（唯一标识并携带课程信息）。
      */
     private String buildWareId(String courseId, String fileName) {
         return courseId + "::" + fileName;
