@@ -9,7 +9,7 @@
 - 请求前缀：`/api`
 - 请求 / 响应编码：`application/json; charset=utf-8`
 - 后端开发地址：`http://localhost:8080`，前端开发地址由 Vite 提供（默认 5173）
-- 鉴权：当前阶段返回 `token`（演示用固定值），后续接入登录态校验时再统一在请求头携带
+- 鉴权：登录成功返回 `token`，受保护接口在请求头 `Authorization: Bearer <token>` 携带（演示接口也兼容 `userId` 参数）
 - 错误响应结构：`{ "message": "错误说明" }`；选课等操作另带 `success: false`
 
 ## 2. 数据结构
@@ -53,7 +53,7 @@
 | role | string | `STUDENT` / `TEACHER` |
 | name | string | 显示姓名 |
 
-## 3. 接口清单（首批已在后端骨架预留路由）
+## 3. 接口清单（首批接口，已实现）
 
 ### 3.1 登录
 
@@ -98,16 +98,82 @@
 - 成功 `200`：`{ "success": true }`
 - 失败 `400`：`{ "success": false, "message": "选课失败：名额不足、已选课或课程不存在" }`
 
-## 4. 后续迭代接口（作业 / 测试 / 进度 / 互动，待后端组员补充后回填本文件）
+## 4. 学习进度 / 通知接口（组员5已实现）
+
+> 以下接口已在 `web/ApiRouter.java` 实现，业务在 `CoursePlatformFacade` / `LearningService`。
+> 受保护接口的 token 放在请求头 `Authorization: Bearer <token>`（也兼容 `X-Token`）。
+> 错误码：401 未登录/登录失效，403 角色越权，400 参数或业务状态错误。
+
+### 4.1 查询学习进度
+
+- `GET /api/progress?courseId=C001&strategy=COURSEWARE`
+- 学生：带 token；演示也可加 `userId=S001` 代替 token
+- `strategy`：`COURSEWARE`（默认，按课件完成度）/ `TIME`（按选课天数估算）
+- 成功 `200`：
+
+```json
+{
+  "userId": "S001",
+  "courseId": "C001",
+  "strategy": "COURSEWARE",
+  "percent": 50,
+  "completedCoursewares": 1,
+  "totalCoursewares": 2,
+  "enrolledDays": 1,
+  "selected": true,
+  "status": "LEARNING"
+}
+```
+
+### 4.2 记录课件学习
+
+- `POST /api/progress/complete`
+- 需要学生 token
+- 请求体：`{ "courseId": "C001", "wareId": "C001::第02章-类与对象.pdf" }`
+- 成功 `200`：返回更新后的进度对象（结构同 4.1）
+- 失败 `400`：未选课、课件不存在或不属于该课程
+
+### 4.3 我的课程
+
+- `GET /api/my-courses`
+- 需要学生 token
+- 成功 `200`：`Course[]`（只含已选课程）
+
+### 4.4 站内通知
+
+- `GET /api/notifications`
+- 登录用户：带 token；演示也可加 `userId=S001`
+- 成功 `200`：
+
+```json
+[
+  {
+    "userId": "S001",
+    "type": "COURSEWARE_UPLOADED",
+    "courseId": "C001",
+    "title": "课件更新提醒",
+    "content": "你选修的课程《Java 面向对象程序设计》上传了新课件：第03章-继承与多态.pdf",
+    "createTime": "2026-12-05 19:00"
+  }
+]
+```
+
+### 4.5 教师发布课程 / 上传课件
+
+- `POST /api/courses`，需要教师 token，body `{ "courseId": "C004", "courseName": "设计模式", "maxNum": 30, "intro": "..." }`
+- `POST /api/courses/{courseId}/coursewares`，需要教师 token，body `{ "fileName": "第01章.pdf" }`
+- 成功 `200`：分别返回 `Course` / `Courseware`
+- 学生调用返回 `403`，未登录返回 `401`
+
+## 5. 后续迭代接口（作业 / 测试 / 互动，待后续组员补充）
 
 | 预留方向 | 约定路径 | 说明 |
 | --- | --- | --- |
-| 作业提交 | `GET /api/assignments?courseId=`、`POST /api/assignments/{id}/submit` | 作业列表与提交 |
+| 作业提交 | `GET /api/assignments?courseId=`、`POST /api/assignments/{id}/submit` | 作业列表与提交（当前课程详情返回空 `assignments`） |
 | 在线测试 | `GET /api/quizzes?courseId=`、`POST /api/quizzes/{id}/submit` | 测验与答题记录 |
-| 学习进度 | `GET /api/progress?courseId=` | 课程学习进度追踪 |
 | 师生互动 | `GET /api/messages?courseId=`、`POST /api/messages` | 课程留言 / 问答 |
 
-## 5. 前端对接说明
+## 6. 前端对接说明
 
 - 接口统一走 `src/api/request.js` 的 `request()` 封装，业务接口集中在 `src/api/course.js`。
 - 页面只调用 `course.js` 导出的函数，不在组件里直接写 `fetch`。

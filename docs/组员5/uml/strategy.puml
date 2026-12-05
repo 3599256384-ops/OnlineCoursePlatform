@@ -1,0 +1,48 @@
+@startuml 组员5-策略模式
+' 组员5：策略模式（学习进度计算）
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+title 策略模式：学习进度计算
+
+interface ProgressStrategy <<Strategy>> {
+  + getName() : String
+  + calculate(ctx : LearningProgressContext) : int
+}
+
+class CoursewareProgressStrategy <<ConcreteStrategy>> {
+  + getName() : String
+  + calculate(ctx : LearningProgressContext) : int
+}
+
+class TimeProgressStrategy <<ConcreteStrategy>> {
+  + getName() : String
+  + calculate(ctx : LearningProgressContext) : int
+}
+
+class LearningProgressContext {
+  - userId : String
+  - courseId : String
+  - selected : boolean
+  - totalCoursewares : int
+  - completedCoursewares : int
+  - enrolledDays : int
+}
+
+class LearningService <<Context>> {
+  + getProgress(userId, courseId, strategyName) : LearningProgress
+  + markCoursewareCompleted(userId, courseId, wareId) : LearningProgress
+}
+
+class LearningProgress {
+  - strategy : String
+  - percent : int
+  - status : String
+}
+
+ProgressStrategy <|.. CoursewareProgressStrategy
+ProgressStrategy <|.. TimeProgressStrategy
+LearningService --> ProgressStrategy : 依赖抽象策略
+LearningService ..> LearningProgressContext : 创建上下文
+LearningService ..> LearningProgress : 返回进度
+@enduml

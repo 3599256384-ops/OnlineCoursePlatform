@@ -1,0 +1,63 @@
+@startuml 组员5-子系统类图
+' 组员5：用户权限互动 + 学习测评子系统类图
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+title 组员5子系统类图
+
+package "com.course.service.auth" {
+  class AuthService {
+    - sessions : Map<String, User>
+    + login(username, password) : LoginResult
+    + logout(token) : void
+    + requireUser(token) : User
+    + requireStudent(token) : Student
+    + requireTeacher(token) : Teacher
+  }
+  class LoginResult {
+    - token : String
+    - user : User
+    - role : String
+  }
+}
+
+package "com.course.service.learning" {
+  interface ProgressStrategy
+  class CoursewareProgressStrategy
+  class TimeProgressStrategy
+  class LearningProgressContext
+  class LearningService
+  class LearningProgress
+}
+
+package "com.course.service.observer" {
+  class CourseEventPublisher
+  interface CourseObserver
+  class StudentNotificationObserver
+  class CourseEvent
+  class CourseNotification
+}
+
+package "com.course.service.facade" {
+  class CoursePlatformFacade
+  class CourseDetail
+}
+
+package "com.course.repository" {
+  class ProgressStore
+}
+
+AuthService ..> LoginResult : 返回
+ProgressStrategy <|.. CoursewareProgressStrategy
+ProgressStrategy <|.. TimeProgressStrategy
+LearningService --> ProgressStrategy
+LearningService ..> LearningProgressContext
+LearningService ..> LearningProgress
+LearningService --> ProgressStore : 读写完成记录
+CourseEventPublisher o-- CourseObserver
+CourseObserver <|.. StudentNotificationObserver
+StudentNotificationObserver ..> CourseNotification
+CoursePlatformFacade --> AuthService
+CoursePlatformFacade --> LearningService
+CourseEventPublisher <-- CoursePlatformFacade : 发布事件
+@enduml
