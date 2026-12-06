@@ -1,0 +1,12 @@
+{
+  "name": "member6-browser-walkthrough",
+  "version": "1.0.0",
+  "private": true,
+  "description": "组员6 浏览器走查脚本（Puppeteer + 本机 Chrome）",
+  "scripts": {
+    "walkthrough": "node walkthrough.js"
+  },
+  "dependencies": {
+    "puppeteer-core": "^24.43.1"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "base": "http://127.0.0.1:5173",
+  "viewport": "1440x900",
+  "steps": [
+    {
+      "step": "1-login",
+      "url": "http://127.0.0.1:5173/login",
+      "title": "在线课程学习平台",
+      "hasLoginHeading": true,
+      "screenshot": "D:\\pit-temp\\ocp-main\\docs\\组员6\\screenshots\\01-login.png"
+    },
+    {
+      "step": "2-course-list",
+      "url": "http://127.0.0.1:5173/course",
+      "hasCourseHeading": true,
+      "hasJavaCourse": true,
+      "screenshot": "D:\\pit-temp\\ocp-main\\docs\\组员6\\screenshots\\02-course-list.png"
+    },
+    {
+      "step": "3-course-detail",
+      "url": "http://127.0.0.1:5173/detail/1",
+      "hasDetailHeading": true,
+      "hasSelectButton": true,
+      "screenshot": "D:\\pit-temp\\ocp-main\\docs\\组员6\\screenshots\\03-course-detail.png"
+    },
+    {
+      "step": "4-teacher-manage",
+      "url": "http://127.0.0.1:5173/teacher",
+      "hasTeacherHeading": true,
+      "hasUploadButton": true,
+      "screenshot": "D:\\pit-temp\\ocp-main\\docs\\组员6\\screenshots\\04-teacher-manage.png"
+    },
+    {
+      "step": "5-courseware",
+      "url": "http://127.0.0.1:5173/ware",
+      "hasWareHeading": true,
+      "hasPdf": true,
+      "screenshot": "D:\\pit-temp\\ocp-main\\docs\\组员6\\screenshots\\05-courseware.png"
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "passed": true
+}
