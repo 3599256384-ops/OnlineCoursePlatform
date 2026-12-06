@@ -13,6 +13,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
+<<<<<<< HEAD
+=======
     },
   },
   server: {
@@ -23,6 +25,7 @@ export default defineConfig({
         target: 'http://localhost:8080',
         changeOrigin: true,
       },
+>>>>>>> origin/main
     },
   },
 })

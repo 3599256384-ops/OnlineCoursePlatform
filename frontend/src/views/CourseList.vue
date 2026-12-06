@@ -1,25 +1,65 @@
 <template>
-  <div class="course-list">
+  <Nav />
+  <div class="container">
     <h2>可选课程</h2>
-    <div class="item" v-for="item in courseList" :key="item.id">
-      <h3>{{item.name}}</h3>
-      <p>授课老师：{{item.teacher}}</p>
-      <button @click="goDetail(item.id)">查看详情</button>
+    <div v-if="loading">加载中...</div>
+    <div v-if="errMsg" class="err">{{ errMsg }}</div>
+    <div v-if="list.length === 0 && !loading" class="empty">暂无课程</div>
+    <div class="card" v-for="item in list" :key="item.courseId">
+      <h3>{{ item.courseName }}</h3>
+      <p>授课教师：{{ item.teacherName }}</p>
+      <p>余量：{{ item.remainNum }} / {{ item.maxNum }}</p>
+      <button @click="$router.push('/detail/' + item.courseId)">查看详情</button>
     </div>
   </div>
 </template>
+
 <script setup>
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
-const router = useRouter()
-const courseList = ref([
-  {id:1,name:"Java面向对象",teacher:"张老师"},
-  {id:2,name:"软件工程",teacher:"李老师"}
-])
-const goDetail = (id)=>{
-  router.push('/detail/'+id)
+import { ref, onMounted } from 'vue'
+import Nav from '../components/Nav.vue'
+import { getCourseList } from '../api/course'
+
+const list = ref([])
+const loading = ref(false)
+const errMsg = ref('')
+
+const loadList = async () => {
+  loading.value = true
+  try {
+    const res = await getCourseList()
+    list.value = res.data
+  } catch (e) {
+    errMsg.value = '课程列表加载失败'
+  } finally {
+    loading.value = false
+  }
 }
+
+onMounted(() => {
+  loadList()
+})
 </script>
+
 <style scoped>
-.item{border:1px solid #ccc;padding:12px;margin:8px 0;border-radius:6px;}
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px;
+}
+.card {
+  border: 1px solid #eee;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.err {
+  color: red;
+}
+.empty {
+  color: #666;
+}
+button {
+  padding: 6px 12px;
+  cursor: pointer;
+}
 </style>

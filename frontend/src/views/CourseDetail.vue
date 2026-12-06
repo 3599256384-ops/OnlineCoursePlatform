@@ -1,31 +1,71 @@
 <template>
-  <div class="detail">
-    <h2>{{course.name}}</h2>
-    <p>授课教师：{{course.teacher}}</p>
-    <p>课程简介：{{course.desc}}</p>
-    <button @click="selectCourse">选修这门课</button>
-    <button @click="$router.push('/course')">返回课程列表</button>
+  <Nav />
+  <div class="container">
+    <div v-if="loading">加载中...</div>
+    <div v-if="errMsg" class="err">{{ errMsg }}</div>
+    <div v-if="info" class="card">
+      <h2>{{ info.courseName }}</h2>
+      <p>教师：{{ info.teacherName }}</p>
+      <p>余量：{{ info.remainNum }} / {{ info.maxNum }}</p>
+      <p>简介：{{ info.desc }}</p>
+      <button @click="handleSelect">选课</button>
+      <button @click="$router.push('/course')">返回列表</button>
+    </div>
   </div>
 </template>
+
 <script setup>
 import { ref, onMounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
+import Nav from '../components/Nav.vue'
+import { getCourseDetail, selectCourse } from '../api/course'
+
 const route = useRoute()
-const router = useRouter()
-const course = ref({})
-const courseAll = [
-  {id:1,name:"Java面向对象",teacher:"张老师",desc:"学习类、继承、多态、接口等面向对象知识"},
-  {id:2,name:"软件工程",teacher:"李老师",desc:"学习需求分析、UML建模、架构设计"}
-]
-onMounted(()=>{
-  const id = route.params.id
-  course.value = courseAll.find(item=>item.id == id)
-})
-const selectCourse = ()=>{
-  alert("选课成功！（对接后端选课接口位置）")
+const info = ref(null)
+const loading = ref(false)
+const errMsg = ref('')
+
+const loadDetail = async () => {
+  loading.value = true
+  try {
+    const cid = route.params.courseId
+    const res = await getCourseDetail(cid)
+    info.value = res.data
+  } catch (e) {
+    errMsg.value = '课程详情加载失败'
+  } finally {
+    loading.value = false
+  }
 }
+
+const handleSelect = async () => {
+  const userId = localStorage.getItem('userId')
+  const cid = route.params.courseId
+  await selectCourse(cid, userId)
+}
+
+onMounted(() => {
+  loadDetail()
+})
 </script>
+
 <style scoped>
-.detail{width:600px;margin:80px auto;}
-button{margin:6px;padding:6px 12px;}
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px;
+}
+.card {
+  border: 1px solid #eee;
+  border-radius: 8px;
+  padding: 20px;
+}
+.err {
+  color: red;
+}
+button {
+  margin: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
 </style>
