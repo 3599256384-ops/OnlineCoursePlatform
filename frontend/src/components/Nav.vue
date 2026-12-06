@@ -1,26 +1,45 @@
 <template>
-  <div class="nav">
-    <router-link to="/course">课程列表</router-link>
-    <router-link to="/teacher">教师管理</router-link>
-    <router-link to="/ware">课件查看</router-link>
-  </div>
+  <nav class="nav">
+    <div class="container">
+      <div class="logo">在线课程平台</div>
+      <div class="links">
+        <router-link to="/courseList">课程列表</router-link>
+        <router-link to="/teacher">教师管理</router-link>
+        <button @click="logoutClick">退出登录</button>
+      </div>
+    </div>
+  </nav>
 </template>
 
 <script setup>
+import { useRouter } from 'vue-router'
+const router = useRouter()
+const logoutClick = () => {
+  localStorage.removeItem('token')
+  router.push('/login')
+}
 </script>
 
 <style scoped>
 .nav {
   background: #222;
-  padding: 14px;
-  display: flex;
-  gap: 28px;
-}
-.nav a {
   color: #fff;
+  padding: 12px 0;
+}
+.container {
+  width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.links a {
+  color: #fff;
+  margin: 0 10px;
   text-decoration: none;
 }
-.nav a:hover {
-  color: #42b983;
+button {
+  padding: 4px 8px;
+  cursor: pointer;
 }
 </style>

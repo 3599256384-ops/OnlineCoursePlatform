@@ -1,20 +1,17 @@
 <template>
-  <div class="container">
-    <h2>在线课程平台登录</h2>
-    <div class="login-box">
-      <div>
-        <label>账号</label>
-        <input v-model="form.username" type="text" placeholder="输入账号">
-      </div>
-      <div>
-        <label>密码</label>
-        <input v-model="form.password" type="password" placeholder="输入密码">
-      </div>
-      <button @click="handleLogin" :disabled="loading">
-        {{ loading ? '登录中...' : '登录' }}
-      </button>
-      <div class="err" v-if="errMsg">{{ errMsg }}</div>
+  <div class="login-box">
+    <h2>登录</h2>
+    <div>
+      <label>账号</label>
+      <input v-model="form.username" placeholder="输入账号" />
     </div>
+    <div>
+      <label>密码</label>
+      <input v-model="form.password" type="password" placeholder="输入密码" />
+    </div>
+    <button @click="handleLogin" :disabled="loading">
+      {{ loading ? '登录中...' : '登录' }}
+    </button>
   </div>
 </template>
 
@@ -24,22 +21,24 @@ import { useRouter } from 'vue-router'
 import { login } from '../api/course'
 
 const router = useRouter()
-const form = ref({ username: '', password: '' })
+const form = ref({
+  username: '',
+  password: ''
+})
 const loading = ref(false)
-const errMsg = ref('')
 
 const handleLogin = async () => {
   loading.value = true
-  errMsg.value = ''
   try {
     const res = await login(form.value)
-    const { token, userId, username } = res.data
+    // 重点：按你们后端返回结构拿 token
+    // 如果后端是 res.data.data.token 就改成这个
+    const token = res.data.token
     localStorage.setItem('token', token)
-    localStorage.setItem('userId', userId)
-    localStorage.setItem('username', username)
-    router.push('/course')
-  } catch (e) {
-    errMsg.value = '登录失败，请检查账号密码'
+    alert('登录成功')
+    router.push('/courseList')
+  } catch (err) {
+    alert('登录失败：' + err.message)
   } finally {
     loading.value = false
   }
@@ -47,20 +46,15 @@ const handleLogin = async () => {
 </script>
 
 <style scoped>
-.container {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 30px;
-}
 .login-box {
   width: 320px;
-  margin: 0 auto;
-  border: 1px solid #eee;
+  margin: 80px auto;
   padding: 24px;
+  border: 1px solid #eee;
   border-radius: 8px;
 }
 div {
-  margin-bottom: 12px;
+  margin: 10px 0;
 }
 input {
   width: 100%;
@@ -71,9 +65,5 @@ button {
   width: 100%;
   padding: 8px;
   cursor: pointer;
-}
-.err {
-  color: red;
-  margin-top: 8px;
 }
 </style>

@@ -2,16 +2,16 @@ import { createRouter, createWebHistory } from 'vue-router'
 import Login from '../views/Login.vue'
 import CourseList from '../views/CourseList.vue'
 import CourseDetail from '../views/CourseDetail.vue'
+import Courseware from '../views/Courseware.vue'
 import TeacherManage from '../views/TeacherManage.vue'
-import CourseWare from '../views/CourseWare.vue'
 
 const routes = [
+    { path: '/', redirect: '/login' },
     { path: '/login', component: Login },
-    { path: '/course', component: CourseList },
-    { path: '/detail/:courseId', component: CourseDetail },
-    { path: '/teacher', component: TeacherManage },
-    { path: '/ware', component: CourseWare },
-    { path: '/', redirect: '/login' }
+    { path: '/courseList', component: CourseList },
+    { path: '/detail/:id', component: CourseDetail },
+    { path: '/courseware/:id', component: Courseware },
+    { path: '/teacherManage', component: TeacherManage }
 ]
 
 const router = createRouter({
@@ -19,7 +19,7 @@ const router = createRouter({
     routes
 })
 
-// 路由守卫
+// 全局路由守卫：未登录跳转到登录页
 router.beforeEach((to, from, next) => {
     const token = localStorage.getItem('token')
     if (to.path !== '/login' && !token) {
