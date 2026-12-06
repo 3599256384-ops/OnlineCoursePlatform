@@ -1,0 +1,242 @@
+{
+  "total": 47,
+  "passed": 47,
+  "failed": 0,
+  "results": [
+    {
+      "name": "健康检查返回 200",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "健康检查响应 status=ok",
+      "pass": true,
+      "detail": "{\"status\":\"ok\"}"
+    },
+    {
+      "name": "学生登录返回 200",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "学生登录返回 token",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "学生登录角色为 STUDENT",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "教师登录返回 200",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "教师登录角色为 TEACHER",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "错误密码返回 401",
+      "pass": true,
+      "detail": "status=401"
+    },
+    {
+      "name": "错误密码有 message",
+      "pass": true,
+      "detail": "{\"message\":\"用户名或密码错误\"}"
+    },
+    {
+      "name": "课程列表返回 200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "课程列表至少 3 门",
+      "pass": true,
+      "detail": "count=3"
+    },
+    {
+      "name": "课程字段含 courseId/remainNum",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "课程详情返回 200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "详情课程为 C001",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "详情含 2 个课件",
+      "pass": true,
+      "detail": "count=2"
+    },
+    {
+      "name": "详情 assignments 为空数组",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "课件列表返回 200 且 2 条",
+      "pass": true,
+      "detail": "[{\"wareId\":\"C001::第01章-面向对象基础.pdf\",\"courseId\":\"C001\",\"fileName\":\"第01章-面向对象基础.pdf\",\"uploadTime\":\"2026-12-06 14:17\"},{\"war"
+    },
+    {
+      "name": "教师发布课程返回 200",
+      "pass": true,
+      "detail": "status=200 body={\"courseId\":\"C910\",\"courseName\":\"质量门禁测试课\",\"teacherName\":\"tea01\",\"maxNum\":10,\"remainNum\":10,\"intro\":\"HTTP 功能测试\"}"
+    },
+    {
+      "name": "新课程可被查询",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "学生发布课程返回 403",
+      "pass": true,
+      "detail": "status=403"
+    },
+    {
+      "name": "学生选课返回 200",
+      "pass": true,
+      "detail": "status=200 body={\"success\":true,\"recordId\":\"SR20261206141739_S001_C910\"}"
+    },
+    {
+      "name": "选课响应 success=true",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "重复选课返回 400",
+      "pass": true,
+      "detail": "status=400 body={\"message\":\"重复选课：学生 S001 已选课程 C910\"}"
+    },
+    {
+      "name": "进度查询返回 200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "初始进度为 50%",
+      "pass": true,
+      "detail": "percent=50"
+    },
+    {
+      "name": "进度状态为 LEARNING",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "切换 TIME 策略返回 200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "完成第 2 个课件返回 100%",
+      "pass": true,
+      "detail": "status=200 body={\"userId\":\"S001\",\"courseId\":\"C001\",\"strategy\":\"COURSEWARE\",\"percent\":100,\"completedCoursewares\":2,\"totalCoursewares\":2,\"enrolledDays\":1,\"selected\":true,\"status\""
+    },
+    {
+      "name": "学生我的课程返回 200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "我的课程包含 3 门（C001/C002/C910）",
+      "pass": true,
+      "detail": "count=3"
+    },
+    {
+      "name": "教师我的课程返回 403",
+      "pass": true,
+      "detail": "status=403"
+    },
+    {
+      "name": "教师上传课件返回 200",
+      "pass": true,
+      "detail": "status=200 body={\"wareId\":\"C002::第02章-需求分析补充.pdf\",\"courseId\":\"C002\",\"fileName\":\"第02章-需求分析补充.pdf\",\"uploadTime\":\"2026-12-06 14:17\"}"
+    },
+    {
+      "name": "学生通知返回 200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "学生收到课件更新通知",
+      "pass": true,
+      "detail": "count=2"
+    },
+    {
+      "name": "学生上传课件返回 403",
+      "pass": true,
+      "detail": "status=403"
+    },
+    {
+      "name": "教师没有学生通知",
+      "pass": true,
+      "detail": "body=[]"
+    },
+    {
+      "name": "登出返回 200",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "登出后 token 返回 401",
+      "pass": true,
+      "detail": "status=401"
+    },
+    {
+      "name": "userId 演示选课返回 200",
+      "pass": true,
+      "detail": "status=200 body={\"success\":true,\"recordId\":\"SR20261206141739_S002_C003\"}"
+    },
+    {
+      "name": "userId 演示重复选课返回 400",
+      "pass": true,
+      "detail": "status=400"
+    },
+    {
+      "name": "未登录按 userId 可查通知（演示口子）",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "未登录且无 userId 查进度返回 400",
+      "pass": true,
+      "detail": "status=400"
+    },
+    {
+      "name": "未登录且无 userId 选课返回 400",
+      "pass": true,
+      "detail": "status=400"
+    },
+    {
+      "name": "不存在课程详情返回 400（建议改 404）",
+      "pass": true,
+      "detail": "status=400"
+    },
+    {
+      "name": "未知接口返回 404",
+      "pass": true,
+      "detail": "status=404"
+    },
+    {
+      "name": "OPTIONS 预检返回 204",
+      "pass": true,
+      "detail": "status=204"
+    },
+    {
+      "name": "空请求体登录返回 401",
+      "pass": true,
+      "detail": "status=401"
+    }
+  ]
+}

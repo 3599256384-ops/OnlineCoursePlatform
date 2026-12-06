@@ -62,6 +62,9 @@ public class CoursewareService {
      */
     // @UseCase:UC006 查看课程课件列表
     public List<Courseware> listCoursewares(String courseId) {
+        if (courseId == null || courseId.trim().isEmpty()) {
+            throw new IllegalArgumentException("课程编号不能为空");
+        }
         List<Courseware> result = new ArrayList<>();
         for (Courseware ware : DataStore.coursewareList) {
             if (courseId.equals(ware.getCourseId())) {
