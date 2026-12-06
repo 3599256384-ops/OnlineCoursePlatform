@@ -4,13 +4,13 @@
 
 ## 1. 当前技术栈状态
 
-- 后端语言：Java 21（本机 JDK 路径 `D:\JDK\jdk-21`）
-- 后端现状：领域模型骨架（实体、仓储、服务占位）；`web/WebServer.java` 基于 JDK 内置 `com.sun.net.httpserver.HttpServer` 启动 8080 端口的 Web 骨架壳，路由已预留，业务接口当前返回 501 占位，由后端组员按契约实现
+- 后端语言：Java 21（本机 JDK 路径 `D:\Study\IDEA\JDK21`）
+- 后端现状：领域模型 + 课程/课件业务（组员4）+ 用户权限/学习进度/课程通知（组员5）已实现；`web/WebServer.java` 基于 JDK 内置 `com.sun.net.httpserver.HttpServer` 启动 8080 端口，`web/ApiRouter.java` 按契约暴露 REST 接口
 - 后端方案：纯 Java 实现，不引入 Spring Boot 等外部框架；接口路径与字段以 `frontend/API_CONTRACT.md` 为准
 - 前端工程：Vue 3 + Vite + Vue Router，位于 `frontend/`；开发阶段通过 Vite 代理把 `/api` 转发到后端 8080 端口
-- 数据存储：`DataStore` 内存 List 模拟，暂不接数据库
+- 数据存储：`DataStore` 内存 List 模拟（用户/课程/选课/课件），`ProgressStore` 保存学习进度，暂不接数据库
 
-> 注意：课程要求最终交付"可编译、可运行的 Web 应用，核心业务逻辑可演示"。当前骨架已打通前后端通道（接口封装、契约、代理就位），业务代码由各模块负责人在骨架内填充。
+> 注意：课程要求最终交付"可编译、可运行的 Web 应用，核心业务逻辑可演示"。当前后端已可直接启动并演示登录、课程浏览、选课、课件上传、学习进度、站内通知；前端部分页面仍保留组员3的演示数据，联调时按 `frontend/API_CONTRACT.md` 切换为真实接口即可。
 
 ## 2. 目录结构与职责
 
@@ -53,28 +53,40 @@ OnlineCoursePlatform/
 | Progress | 学习进度：学生在某课程下的章节/视频完成度 |
 | Message | 师生互动：发送人、接收人、内容、时间 |
 
-## 4. 预留设计模式（课程要求至少 3 种）
+## 4. 设计模式落点（课程要求至少 3 种）
 
-| 模式 | 类型 | 在本系统中的落点 | 解决的问题 |
+| 模式 | 类型 | 在本系统中的落点 | 状态 |
 |---|---|---|---|
-| 工厂模式 | 创建型 | 按用户类型（学生/教师）创建对应 User 对象 | 把对象创建与使用解耦，新增用户类型不改调用方 |
-| 策略模式 | 行为型 | 选课规则（先到先得 / 容量上限 / 成绩门槛）、进度计算方式可插拔 | 避免业务规则堆成 if-else，加新规则不改核心代码 |
-| 观察者模式 | 行为型 | 课程更新、作业发布时通知订阅该课程的学生 | 发布方不挨个通知每个学生，新增订阅端不改发布方 |
-| 单例模式 | 创建型 | DataStore / FileUtil 全局唯一实例 | 保证全系统只有一份存储，避免重复初始化 |
-| 外观模式 | 结构型 | 对外提供统一门面，封装选课、提交作业等多步操作 | 调用方不直接接触内部多个 service |
+| 工厂模式 | 创建型 | `service/factory`：按用户类型（学生/教师）创建对应 User 对象 | 组员4已实现 |
+| 策略模式 | 行为型 | `service/learning`：学习进度按课件完成度 / 选课天数计算，可运行时切换 | 组员5已实现 |
+| 观察者模式 | 行为型 | `service/observer`：课程发布/课件上传后通知学生，发布方与通知方解耦 | 组员5已实现 |
+| 外观模式 | 结构型 | `service/facade/CoursePlatformFacade`：统一登录、选课、发布、上传、进度、通知入口 | 组员5已实现 |
+| 单例模式 | 创建型 | `DataStore` / `FileUtil` / `CourseEventPublisher` 全局唯一实例 | 基础支撑 |
 
 > 每个模式在答辩时都要能回答：不用它会有什么弊端、体现了哪条 OO 原则（单一职责/开闭/里氏替换/接口隔离/依赖倒置）。
 
 ## 5. 本地运行
 
-### 后端骨架
+### 后端服务
 1. IDEA 打开本文件夹，Project SDK 选 JDK 21
-2. 运行 `src/com/course/controller/MainController.java`，启动 8080 Web 骨架（当前接口为 501 占位，业务待后端组员实现）
+2. 运行 `src/com/course/controller/MainController.java`，启动 8080 Web 服务（启动时自动写入演示数据）
+3. 演示账号：学生 `stu01 / 123456`、`stu02 / 123456`；教师 `tea01 / 123456`
+4. 可选：运行 `src/com/course/controller/ConsoleDemo.java` 查看登录、进度、通知的控制台演示
+
+### 单元测试
+```powershell
+$jdk = "D:\Study\IDEA\JDK21\bin"
+$files = Get-ChildItem -Path src,test -Recurse -Filter *.java | ForEach-Object { $_.FullName }
+& "$jdk\javac.exe" -encoding UTF-8 -d out $files
+& "$jdk\java.exe" -cp out com.course.service.CourseModuleTest
+& "$jdk\java.exe" -cp out com.course.service.UserLearningModuleTest
+```
 
 ### 前后端联调
 1. 后端 `MainController` 启动并监听 8080 端口，按契约暴露 `/api/**`
 2. 前端：进 `frontend/`，`npm install` 后 `npm run dev`，访问 http://localhost:5173
 3. 前端 `/api` 请求由 Vite 代理到后端 8080，无需处理跨域
+4. 组员5新增接口（学习进度/通知）说明见 `docs/组员5/后端B说明.md`
 
 ## 6. 协作规范
 
