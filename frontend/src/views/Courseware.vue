@@ -2,10 +2,12 @@
   <div class="container">
     <div v-if="loading" class="tip">加载中...</div>
     <div v-else-if="error" class="tip error">获取课件失败</div>
-    <div v-else-if="!courseware" class="tip">暂无课件</div>
-    <div v-else class="card">
-      <h2>{{ courseware.title }}</h2>
-      <p>{{ courseware.content }}</p>
+    <div v-else-if="coursewareList.length === 0" class="tip">暂无课件</div>
+    <div v-else>
+      <div class="card" v-for="item in coursewareList" :key="item.wareId">
+        <h3>{{ item.fileName }}</h3>
+        <p>上传时间：{{ item.uploadTime }}</p>
+      </div>
       <button @click="goBack">返回</button>
     </div>
   </div>
@@ -14,11 +16,11 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { getCourseware } from '../api/course'
+import { getCoursewares } from '../api/course'
 
 const route = useRoute()
 const router = useRouter()
-const courseware = ref(null)
+const coursewareList = ref([])
 const loading = ref(true)
 const error = ref(false)
 
@@ -28,8 +30,8 @@ const loadData = async () => {
   loading.value = true
   error.value = false
   try {
-    const res = await getCourseware(courseId)
-    courseware.value = res.data
+    const res = await getCoursewares(courseId)
+    coursewareList.value = res.data
   } catch (err) {
     console.error(err)
     error.value = true
@@ -60,9 +62,10 @@ onMounted(() => loadData())
   color: red;
 }
 .card {
-  padding: 30px;
+  padding: 20px;
   border: 1px solid #eee;
   border-radius: 10px;
+  margin-bottom: 16px;
 }
 button {
   margin-top: 20px;
