@@ -16,11 +16,11 @@
 | 14 | 详情课程为 C001 | 通过 |  |
 | 15 | 详情含 2 个课件 | 通过 | count=2 |
 | 16 | 详情 assignments 为空数组 | 通过 |  |
-| 17 | 课件列表返回 200 且 2 条 | 通过 | [{"wareId":"C001::第01章-面向对象基础.pdf","courseId":"C001","fileName":"第01章-面向对象基础.pdf","uploadTime":"2026-12-06 14:17"},{"war |
+| 17 | 课件列表返回 200 且 2 条 | 通过 | [{"wareId":"C001::第01章-面向对象基础.pdf","courseId":"C001","fileName":"第01章-面向对象基础.pdf","uploadTime":"2026-12-07 10:14"},{"war |
 | 18 | 教师发布课程返回 200 | 通过 | status=200 body={"courseId":"C910","courseName":"质量门禁测试课","teacherName":"tea01","maxNum":10,"remainNum":10,"intro":"HTTP 功能测试"} |
 | 19 | 新课程可被查询 | 通过 |  |
 | 20 | 学生发布课程返回 403 | 通过 | status=403 |
-| 21 | 学生选课返回 200 | 通过 | status=200 body={"success":true,"recordId":"SR20261206141739_S001_C910"} |
+| 21 | 学生选课返回 200 | 通过 | status=200 body={"success":true,"recordId":"SR20261207101448_S001_C910"} |
 | 22 | 选课响应 success=true | 通过 |  |
 | 23 | 重复选课返回 400 | 通过 | status=400 body={"message":"重复选课：学生 S001 已选课程 C910"} |
 | 24 | 进度查询返回 200 | 通过 |  |
@@ -31,14 +31,14 @@
 | 29 | 学生我的课程返回 200 | 通过 |  |
 | 30 | 我的课程包含 3 门（C001/C002/C910） | 通过 | count=3 |
 | 31 | 教师我的课程返回 403 | 通过 | status=403 |
-| 32 | 教师上传课件返回 200 | 通过 | status=200 body={"wareId":"C002::第02章-需求分析补充.pdf","courseId":"C002","fileName":"第02章-需求分析补充.pdf","uploadTime":"2026-12-06 14:17"} |
+| 32 | 教师上传课件返回 200 | 通过 | status=200 body={"wareId":"C002::第02章-需求分析补充.pdf","courseId":"C002","fileName":"第02章-需求分析补充.pdf","uploadTime":"2026-12-07 10:14"} |
 | 33 | 学生通知返回 200 | 通过 |  |
 | 34 | 学生收到课件更新通知 | 通过 | count=2 |
 | 35 | 学生上传课件返回 403 | 通过 | status=403 |
 | 36 | 教师没有学生通知 | 通过 | body=[] |
 | 37 | 登出返回 200 | 通过 | status=200 |
 | 38 | 登出后 token 返回 401 | 通过 | status=401 |
-| 39 | userId 演示选课返回 200 | 通过 | status=200 body={"success":true,"recordId":"SR20261206141739_S002_C003"} |
+| 39 | userId 演示选课返回 200 | 通过 | status=200 body={"success":true,"recordId":"SR20261207101448_S002_C003"} |
 | 40 | userId 演示重复选课返回 400 | 通过 | status=400 |
 | 41 | 未登录按 userId 可查通知（演示口子） | 通过 | status=200 |
 | 42 | 未登录且无 userId 查进度返回 400 | 通过 | status=400 |
