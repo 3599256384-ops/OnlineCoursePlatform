@@ -152,6 +152,31 @@
   - docx 渲染 26 页，第 4/5.1/7 章表格/图片/页码正常；
   - 浏览器走查 5/5 通过，console/pageerror 均为 0；截图已保存。
 
+### AI-20261207-01 组员3前端复测与测试夹具修复
+
+- 时间：2026-12-07 10:09
+- 工具：DSH + Chrome/Puppeteer + gh
+- 目标：检查组员3 最新的 fronted 分支有没有修好 12-06 走查发现的 UI-01~UI-04，并更新组员6的测试与报告。
+- Prompt（实际任务）：
+  > “现在GitHub仓库更新了，根据现有的内容，看看有没有处理好走查发现的问题，并且更新一下我所需要完成的内容”
+- 原始输出/证据：
+  - `walkthrough_fronted.json`：5 页均打开；登录/课程列表/课件 API 200；详情/教师管理失败；
+  - `screenshots-fronted/01~05.png`；
+  - `fronted_tests3.txt`：157/157；
+  - `http_results.json`：fronted 47/47。
+- 人工修改/判断：
+  1. UI-01/UI-02 已基本修复（登录/列表/详情/课件都调 `/api`，字段按契约）；
+  2. 新发现 BUG-002：`CourseDetail.vue` 把 `res.data` 当扁平 Course，后端返回 `{course,...}`，标题/教师/名额为空；
+  3. 新发现 BUG-003：`TeacherManage.vue` 调学生专用 `/my-courses`，教师 403；
+  4. 新发现 BUG-004：`main.css` 仍保留脚手架 `body{display:flex;place-items:center}` 和 `#app{display:grid}`；
+  5. 组员3 取消自动预选后，原测试夹具失效；在 `UserLearningModuleTest`/`QualityGateTest` 的 `reset()` 中加“已选则跳过”的显式选课；
+  6. HTTP 脚本先选 C001/C002 再测进度，保持 47 项断言。
+- 修改理由：测试不能依赖演示种子数据；前端“能打开”不等于“数据正确”，两处 403/空数据必须记缺陷。
+- 验证：
+  - fronted 与 main 两种种子下 157/157 通过；
+  - fronted HTTP 47/47；
+  - 5 页走查 3/5 功能正常，缺陷已写入 `15_浏览器走查记录.md`、`07_测试报告.docx`、`09_架构一致性与模式审查.md`。
+
 ---
 
 ## 3. 关键输出与人工修改对照（汇总）
