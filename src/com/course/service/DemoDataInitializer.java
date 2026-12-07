@@ -97,6 +97,7 @@ public final class DemoDataInitializer {
     }
 
     private static void seedSelectionsIfEmpty() {
+        // 注释掉自动预选课，启动后所有课程空白，自己手动选课测试
         if (!DataStore.selectRecordList.isEmpty()) {
             return;
         }
@@ -107,9 +108,9 @@ public final class DemoDataInitializer {
             return;
         }
         CourseService courseService = new CourseService();
-        courseService.selectCourse(stu01, "C001");
-        courseService.selectCourse(stu01, "C002");
-        courseService.selectCourse(stu02, "C002");
+        // courseService.selectCourse(stu01, "C001");
+        // courseService.selectCourse(stu01, "C002");
+        // courseService.selectCourse(stu02, "C002");
     }
 
     private static void seedProgressIfEmpty() {
