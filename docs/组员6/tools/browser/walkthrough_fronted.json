@@ -26,9 +26,9 @@
       "step": "course-detail",
       "url": "http://127.0.0.1:5173/detail/C001",
       "h2": [
-        ""
+        "Java 面向对象程序设计"
       ],
-      "hasCourseName": false,
+      "hasCourseName": true,
       "hasTeacher": true,
       "hasRemain": true,
       "screenshot": "D:\\pit-temp\\ocp-main\\docs\\组员6\\screenshots-fronted\\03-course-detail.png"
@@ -44,8 +44,8 @@
       "step": "teacher-manage",
       "url": "http://127.0.0.1:5173/teacher",
       "hasHeading": true,
-      "hasCourseData": false,
-      "showsError": true,
+      "hasCourseData": true,
+      "showsError": false,
       "screenshot": "D:\\pit-temp\\ocp-main\\docs\\组员6\\screenshots-fronted\\05-teacher-manage.png"
     }
   ],
@@ -126,14 +126,10 @@
     },
     {
       "method": "GET",
-      "url": "/api/my-courses",
-      "status": 403
+      "url": "/api/courses",
+      "status": 200
     }
   ],
-  "consoleErrors": [
-    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
-    "请求出错： AxiosError: Request failed with status code 403",
-    "AxiosError: Request failed with status code 403"
-  ],
+  "consoleErrors": [],
   "pageErrors": []
 }

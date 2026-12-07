@@ -35,6 +35,7 @@ const handleLogin = async () => {
     // 如果后端是 res.data.data.token 就改成这个
     const token = res.data.token
     localStorage.setItem('token', token)
+    localStorage.setItem('user', JSON.stringify(res.data.user || {}))
     alert('登录成功')
     router.push('/courseList')
   } catch (err) {

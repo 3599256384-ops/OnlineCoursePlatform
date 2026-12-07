@@ -34,7 +34,7 @@ const getDetail = async () => {
   error.value = false
   try {
     const res = await getCourseDetail(courseId)
-    course.value = res.data
+    course.value = res.data.course
   } catch (err) {
     console.error(err)
     error.value = true

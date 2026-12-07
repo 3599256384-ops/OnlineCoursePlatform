@@ -22,7 +22,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { getMyCourses } from '../api/course'
+import { getCourseList } from '../api/course'
 
 const teacherCourses = ref([])
 const loading = ref(true)
@@ -32,9 +32,11 @@ const fetchTeacherCourses = async () => {
   loading.value = true
   error.value = false
   try {
-    // 后端区分角色，教师登录后 getMyCourses 返回自己负责的课程
-    const res = await getMyCourses()
-    teacherCourses.value = res.data
+    // 后端暂未提供教师课程接口；演示版取全部课程后按当前登录教师名过滤
+    const user = JSON.parse(localStorage.getItem('user') || '{}')
+    const res = await getCourseList()
+    const all = Array.isArray(res.data) ? res.data : []
+    teacherCourses.value = all.filter((c) => c.teacherName === user.username)
   } catch (err) {
     console.error(err)
     error.value = true
