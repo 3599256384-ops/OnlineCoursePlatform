@@ -16,6 +16,7 @@ import { useRouter } from 'vue-router'
 const router = useRouter()
 const logoutClick = () => {
   localStorage.removeItem('token')
+  localStorage.removeItem('user')
   router.push('/login')
 }
 </script>
