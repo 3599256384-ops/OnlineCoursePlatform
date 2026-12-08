@@ -3,6 +3,9 @@ package com.course.service;
 import com.course.model.Course;
 import com.course.model.Courseware;
 import com.course.model.SelectRecord;
+import com.course.model.Student;
+import com.course.model.User;
+import com.course.repository.DataStore;
 import com.course.service.auth.AuthException;
 import com.course.service.auth.LoginResult;
 import com.course.service.auth.PermissionDeniedException;
@@ -246,6 +249,37 @@ public class UserLearningModuleTest {
         DemoDataInitializer.resetAll();
         FACADE.resetRuntimeState();
         DemoDataInitializer.ensureSeedData();
+        // 组员3取消了启动自动预选，测试自行准备选课夹具，保证进度/通知用例可重复
+        seedSelectionsForTests();
+    }
+
+    private static void seedSelectionsForTests() {
+        CourseService courses = new CourseService();
+        selectIfNeeded(courses, "S001", "C001");
+        selectIfNeeded(courses, "S001", "C002");
+        selectIfNeeded(courses, "S002", "C002");
+    }
+
+    /** 已选则跳过，保证在“自动预选”和“无预选”两种种子数据下都能运行。 */
+    private static void selectIfNeeded(CourseService courses, String userId, String courseId) {
+        for (SelectRecord record : DataStore.selectRecordList) {
+            if (userId.equals(record.getUserId()) && courseId.equals(record.getCourseId())) {
+                return;
+            }
+        }
+        Student student = findStudent(userId);
+        if (student != null) {
+            courses.selectCourse(student, courseId);
+        }
+    }
+
+    private static Student findStudent(String userId) {
+        for (User user : DataStore.userList) {
+            if (userId.equals(user.getUserId()) && user instanceof Student) {
+                return (Student) user;
+            }
+        }
+        return null;
     }
 
     private static Courseware findWare(String courseId, String fileName) {

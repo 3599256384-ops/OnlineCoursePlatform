@@ -8,14 +8,25 @@ import Courseware from '../views/Courseware.vue'
 const routes = [
   {path:'/',redirect:'/login'},
   {path:'/login',component:Login},
-  {path:'/course',component:CourseList},
-  {path:'/detail/:id',component:CourseDetail},
+  {path:'/courseList',component:CourseList},
+  {path:'/detail/:courseId',component:CourseDetail},
   {path:'/teacher',component:TeacherManage},
-  {path:'/ware',component:Courseware}
+  {path:'/courseware/:courseId',component:Courseware}
 ]
 
 const router = createRouter({
   history: createWebHistory(),
   routes
 })
+
+// 路由守卫：未登录自动跳登录
+router.beforeEach((to, from, next) => {
+  const token = localStorage.getItem('token')
+  if (to.path !== '/login' && !token) {
+    next('/login')
+  } else {
+    next()
+  }
+})
+
 export default router

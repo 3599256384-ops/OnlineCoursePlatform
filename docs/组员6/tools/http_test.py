@@ -99,6 +99,10 @@ s, body, _ = call("POST", "/api/courses/C910/select", {}, stu.get("token"))
 check("重复选课返回 400", s == 400, f"status={s} body={body[:120]}")
 
 # 6. 学习进度 + 策略切换
+# 组员3取消启动自动预选，先选 C001/C002 作为测试夹具（不新增断言，保持 47 项）
+call("POST", "/api/courses/C001/select", {}, stu.get("token"))
+call("POST", "/api/courses/C002/select", {}, stu.get("token"))
+
 s, body, _ = call("GET", "/api/progress?courseId=C001", token=stu.get("token"))
 progress = body_json(body) or {}
 check("进度查询返回 200", s == 200)
@@ -107,6 +111,9 @@ check("进度状态为 LEARNING", progress.get("status") == "LEARNING")
 s, body, _ = call("GET", "/api/progress?courseId=C001&strategy=TIME", token=stu.get("token"))
 check("切换 TIME 策略返回 200", s == 200 and (body_json(body) or {}).get("strategy") == "TIME")
 
+# 先完成第 1 个课件（50%），再完成第 2 个（100%）
+call("POST", "/api/progress/complete",
+     {"courseId": "C001", "wareId": "C001::第01章-面向对象基础.pdf"}, stu.get("token"))
 s, body, _ = call("POST", "/api/progress/complete",
                   {"courseId": "C001", "wareId": "C001::第02章-类与对象.pdf"}, stu.get("token"))
 check("完成第 2 个课件返回 100%", s == 200 and (body_json(body) or {}).get("percent") == 100,

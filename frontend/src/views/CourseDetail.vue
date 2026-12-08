@@ -1,31 +1,109 @@
 <template>
-  <div class="detail">
-    <h2>{{course.name}}</h2>
-    <p>授课教师：{{course.teacher}}</p>
-    <p>课程简介：{{course.desc}}</p>
-    <button @click="selectCourse">选修这门课</button>
-    <button @click="$router.push('/course')">返回课程列表</button>
+  <div class="container">
+    <div v-if="loading" class="tip">加载中...</div>
+    <div v-else-if="error" class="tip error">获取课程详情失败</div>
+    <div v-else-if="!course" class="tip">课程不存在</div>
+    <div v-else class="detail-card">
+      <h2>{{ course.courseName }}</h2>
+      <p>授课教师：{{ course.teacherName }}</p>
+      <p>名额：{{ course.remainNum }} / {{ course.maxNum }}</p>
+      <p class="intro">{{ course.intro }}</p>
+      <div class="btn-group">
+        <button @click="handleSelect" class="btn-primary">选课</button>
+        <button @click="goBack" class="btn-default">返回列表</button>
+      </div>
+    </div>
   </div>
 </template>
+
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { getCourseDetail, selectCourse } from '../api/course'
+
 const route = useRoute()
 const router = useRouter()
-const course = ref({})
-const courseAll = [
-  {id:1,name:"Java面向对象",teacher:"张老师",desc:"学习类、继承、多态、接口等面向对象知识"},
-  {id:2,name:"软件工程",teacher:"李老师",desc:"学习需求分析、UML建模、架构设计"}
-]
-onMounted(()=>{
-  const id = route.params.id
-  course.value = courseAll.find(item=>item.id == id)
-})
-const selectCourse = ()=>{
-  alert("选课成功！（对接后端选课接口位置）")
+const course = ref(null)
+const loading = ref(true)
+const error = ref(false)
+
+const getDetail = async () => {
+  const courseId = route.params.courseId
+  console.log("courseId：", courseId)
+  loading.value = true
+  error.value = false
+  try {
+    const res = await getCourseDetail(courseId)
+    course.value = res.data.course
+  } catch (err) {
+    console.error(err)
+    error.value = true
+  } finally {
+    loading.value = false
+  }
 }
+
+const handleSelect = async () => {
+  try {
+    const courseId = route.params.courseId
+    await selectCourse(courseId)
+    alert('选课成功')
+    await getDetail()
+  } catch (err) {
+    console.error(err)
+    alert('选课失败：' + err.message)
+  }
+}
+
+const goBack = () => {
+  router.push('/courseList')
+}
+
+onMounted(() => {
+  getDetail()
+})
 </script>
+
 <style scoped>
-.detail{width:600px;margin:80px auto;}
-button{margin:6px;padding:6px 12px;}
+.container {
+  width: 1100px;
+  margin: 30px auto;
+  padding: 0 12px;
+}
+.tip {
+  text-align: center;
+  padding: 40px;
+  font-size: 18px;
+}
+.error {
+  color: red;
+}
+.detail-card {
+  padding: 30px;
+  border: 1px solid #eee;
+  border-radius: 10px;
+}
+.intro {
+  margin: 20px 0;
+  line-height: 1.7;
+}
+.btn-group {
+  margin-top: 25px;
+}
+.btn-primary {
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  margin-right: 12px;
+  cursor: pointer;
+}
+.btn-default {
+  border: 1px solid #ccc;
+  padding: 8px 16px;
+  border-radius: 6px;
+  background: white;
+  cursor: pointer;
+}
 </style>

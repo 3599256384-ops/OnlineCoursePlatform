@@ -86,7 +86,7 @@
     {
       "name": "课件列表返回 200 且 2 条",
       "pass": true,
-      "detail": "[{\"wareId\":\"C001::第01章-面向对象基础.pdf\",\"courseId\":\"C001\",\"fileName\":\"第01章-面向对象基础.pdf\",\"uploadTime\":\"2026-12-06 14:17\"},{\"war"
+      "detail": "[{\"wareId\":\"C001::第01章-面向对象基础.pdf\",\"courseId\":\"C001\",\"fileName\":\"第01章-面向对象基础.pdf\",\"uploadTime\":\"2026-12-07 10:45\"},{\"war"
     },
     {
       "name": "教师发布课程返回 200",
@@ -106,7 +106,7 @@
     {
       "name": "学生选课返回 200",
       "pass": true,
-      "detail": "status=200 body={\"success\":true,\"recordId\":\"SR20261206141739_S001_C910\"}"
+      "detail": "status=200 body={\"success\":true,\"recordId\":\"SR20261207104618_S001_C910\"}"
     },
     {
       "name": "选课响应 success=true",
@@ -161,7 +161,7 @@
     {
       "name": "教师上传课件返回 200",
       "pass": true,
-      "detail": "status=200 body={\"wareId\":\"C002::第02章-需求分析补充.pdf\",\"courseId\":\"C002\",\"fileName\":\"第02章-需求分析补充.pdf\",\"uploadTime\":\"2026-12-06 14:17\"}"
+      "detail": "status=200 body={\"wareId\":\"C002::第02章-需求分析补充.pdf\",\"courseId\":\"C002\",\"fileName\":\"第02章-需求分析补充.pdf\",\"uploadTime\":\"2026-12-07 10:46\"}"
     },
     {
       "name": "学生通知返回 200",
@@ -196,7 +196,7 @@
     {
       "name": "userId 演示选课返回 200",
       "pass": true,
-      "detail": "status=200 body={\"success\":true,\"recordId\":\"SR20261206141739_S002_C003\"}"
+      "detail": "status=200 body={\"success\":true,\"recordId\":\"SR20261207104618_S002_C003\"}"
     },
     {
       "name": "userId 演示重复选课返回 400",
